@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="boot" aria-hidden="true" hidden>
+  <img src="logo.svg" alt="">
+  <p data-brand></p>
+</div>
+
+<section id="home" hidden>
+  <header>
+    <p class="name" data-brand></p>
+    <p id="netlabel"></p>
+    <button type="button" id="menuback" hidden>Menu</button>
+  </header>
+
+  <section id="menu">
+    <nav aria-label="Wallet">
+      <button type="button" data-page="p-balance">Balance</button>
+      <button type="button" data-page="p-send">Send</button>
+      <button type="button" data-page="p-receive">Receive</button>
+      <button type="button" data-page="p-activity">Activity</button>
+      <button type="button" data-page="p-settings">Settings</button>
+      <button type="button" id="lock">Lock</button>
+    </nav>
+    <canvas id="pulse" aria-hidden="true"></canvas>
+    <p id="pulsetext"></p>
+    <i class="plus" aria-hidden="true"></i>
+    <p class="motto" aria-hidden="true"></p>
+  </section>
+
+  <section id="p-balance" class="page" hidden>
+    <h1>Balance</h1>
+    <p id="balance"></p>
+    <p id="unit"></p>
+    <p id="usd"></p>
+    <p id="rate" class="hint"></p>
+    <button type="button" id="refresh">Refresh</button>
+  </section>
+
+  <form id="sendform" class="page split" data-id="p-send" hidden>
+    <div>
+      <h1>Send</h1>
+      <label for="to">To address</label>
+      <input id="to" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…">
+      <label for="amount">Amount in ETH</label>
+      <input id="amount" class="mono" autocomplete="off" inputmode="decimal" placeholder="0.00">
+      <label class="check"><input id="max" type="checkbox"> Send everything, minus the fee</label>
+      <button>Review</button>
+    </div>
+    <div>
+      <canvas id="toblocks" class="blocks" aria-hidden="true"></canvas>
+      <p class="hint">This pattern is drawn from the address you enter. If you have paid this person before, it should look the same. Still compare the full address.</p>
+    </div>
+  </form>
+
+  <section id="p-receive" class="page split" hidden>
+    <div>
+      <h1>Receive</h1>
+      <p id="address" class="mono"></p>
+      <button type="button" id="copy">Copy address</button>
+      <p class="hint">Only ETH shows in this app. Tokens sent here are safe, but you need another wallet to see them.</p>
+    </div>
+    <div><canvas class="blocks" data-mine aria-hidden="true"></canvas></div>
+  </section>
+
+  <section id="p-activity" class="page" hidden>
+    <h1>Activity</h1>
+    <p id="noactivity">Nothing sent since you opened the app.</p>
+    <ul id="txs" aria-live="polite"></ul>
+    <button type="button" id="explore">Open full history on Etherscan</button>
+  </section>
+
+  <section id="p-settings" class="page split" hidden>
+    <div>
+      <h1>Settings</h1>
+      <label for="network">Network</label>
+      <select id="network" class="netselect"></select>
+      <p class="hint">Sepolia is for practice. Its ETH is free and worth nothing.</p>
+      <div id="bio" hidden>
+        <h2>Fingerprint unlock</h2>
+        <div id="biooff">
+          <p>Unlock with your fingerprint or face instead of typing your password. Your password still works.</p>
+          <label for="biopw">Password</label>
+          <input id="biopw" type="password" autocomplete="off">
+          <button type="button" id="bioenable">Turn on fingerprint unlock</button>
+        </div>
+        <div id="bioon">
+          <p>On. Adding a new fingerprint to this phone turns it off, so a new fingerprint cannot open your wallet.</p>
+          <button type="button" id="biodisable">Turn off fingerprint unlock</button>
+        </div>
+      </div>
+      <p id="version" class="hint"></p>
+    </div>
+    <div>
+      <h2>Remove this wallet</h2>
+      <p>Deletes the wallet from this device. You will need your recovery words to get it back.</p>
+      <button type="button" id="remove">Remove wallet</button>
+    </div>
+  </section>
+
+  <div id="loader" role="status" hidden><p></p><div></div></div>
+</section>
+
+<p id="namecard" aria-hidden="true" hidden></p>
+
+<section id="gate" hidden>
+  <div id="void" aria-hidden="true">
+    <div id="ticker"><p></p><p></p></div>
+    <i class="plus"></i>
+    <p id="wordmark" data-brand></p>
+  </div>
+  <div id="slab">
+    <form id="unlock" class="screen" hidden>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="off">
+      <label for="gatenet">Network</label>
+      <select id="gatenet" class="netselect"></select>
+      <button>Unlock</button>
+      <button type="button" id="biounlock" hidden>Unlock with fingerprint</button>
+      <button type="button" id="forget" class="quiet">Forgot password</button>
+    </form>
+
+    <section id="start" class="screen" hidden>
+      <h1>Set up your wallet</h1>
+      <button type="button" id="gocreate">Create a new wallet</button>
+      <button type="button" id="goimport">Import a recovery phrase</button>
+    </section>
+
+    <section id="create" class="screen" hidden>
+      <h1>Write down these 12 words</h1>
+      <p>Use paper and keep the order. Anyone who has these words can take everything. If you lose them, nobody can recover the wallet.</p>
+      <ol id="words" class="mono"></ol>
+      <p>No photos, screenshots or cloud notes. The app will not show them again after setup.</p>
+      <button type="button" id="written">I wrote them down</button>
+      <button type="button" id="createback" class="quiet">Back</button>
+    </section>
+
+    <form id="verify" class="screen" hidden>
+      <h1>Check your backup</h1>
+      <div id="quiz"></div>
+      <button>Continue</button>
+      <button type="button" id="showwords" class="quiet">Show the words again</button>
+    </form>
+
+    <form id="import" class="screen" hidden>
+      <h1>Import your wallet</h1>
+      <label for="phrase">Recovery phrase</label>
+      <textarea id="phrase" class="mono" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p>Type it rather than pasting, because Windows can keep a clipboard history. It stays on this PC.</p>
+      <button>Continue</button>
+      <button type="button" id="importback" class="quiet">Back</button>
+    </form>
+
+    <form id="pick" class="screen" hidden>
+      <h1 id="picktitle">Which account is yours?</h1>
+      <p id="pickhint">Compare these with the address in your current wallet.</p>
+      <div id="accounts" class="mono" role="radiogroup" aria-label="Accounts"></div>
+      <button type="button" id="more" class="quiet">Show 5 more</button>
+      <label for="pw1">New password for this app</label>
+      <input id="pw1" type="password" autocomplete="off">
+      <label for="pw2">Repeat password</label>
+      <input id="pw2" type="password" autocomplete="off">
+      <p>At least 10 characters. It protects the wallet file on this PC.</p>
+      <button>Save wallet</button>
+      <button type="button" id="back" class="quiet">Back</button>
+    </form>
+  </div>
+</section>
+
+<p id="message" role="alert"></p>
+
+<script src="brand.js"></script>
+<script src="wallet-api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

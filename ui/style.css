@@ -1,0 +1,200 @@
+@font-face { font-family: Tektur; src: url(fonts/tektur.woff2) format("woff2"); font-weight: 400 900; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; }
+
+:root {
+  --void: #0d0b10;
+  --bone: #f1efe6;
+  --ash: #a9a6a0;
+  --steel: #29272d;
+  --steel-up: #3a373f;
+  --signal: #ff6a00; /* the accent: change this and --ember to recolor the app */
+  --ember: #e25b00;
+  --snap: cubic-bezier(.2, .9, .2, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--void); color: var(--bone); font: 500 15px/1.5 Tektur, "Segoe UI", sans-serif; }
+/* Faint display lines over everything. */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9;
+  background: repeating-linear-gradient(#0000 0 2px, #00000016 2px 3px);
+}
+p, h1, h2, ol, ul { margin: 0; padding: 0; }
+.mono { font-family: "JetBrains Mono", Consolas, monospace; font-variant-ligatures: none; }
+button, input, select, textarea { font: inherit; color: inherit; border: 0; border-radius: 0; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: progress; }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+[data-brand], nav button, label, .screen button, .page button, .motto, #ticker, #netlabel { text-transform: uppercase; }
+
+/* ---- start-up ---- */
+#boot { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--void); }
+#boot img { width: 88px; height: 88px; animation: reveal .5s steps(6) both; }
+#boot p { font-size: 34px; font-weight: 800; line-height: 1; animation: reveal-x .5s steps(8) .4s both; }
+@keyframes reveal { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes reveal-x { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* ---- locked: empty field on the left, solid slab on the right ---- */
+#gate { position: fixed; inset: 0; z-index: 2; display: grid; grid-template-columns: 1fr minmax(440px, 48%); background: var(--void); }
+#void { position: relative; overflow: hidden; container-type: inline-size; animation: fade .4s .2s both; }
+#void .plus { left: calc(50% - 28px); top: calc(50% - 28px); width: 56px; height: 56px; }
+#wordmark { position: absolute; left: 68px; bottom: 24px; font-size: calc((100cqw - 96px) / 4.6); font-weight: 900; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
+#ticker { position: absolute; left: 22px; top: 0; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; font-size: 17px; animation: climb 40s linear infinite; }
+#ticker p { white-space: pre; }
+@keyframes climb { from { translate: 0 0; } to { translate: 0 -50%; } }
+#slab { background: var(--signal); color: #000; overflow-y: auto; display: grid; padding: 40px 56px 72px; animation: slam .42s var(--snap) both; }
+@keyframes slam { from { transform: translateX(100%); } }
+@keyframes fade { from { opacity: 0; } }
+#gate.leaving { background: none; pointer-events: none; }
+#gate.leaving #void { opacity: 0; animation: none; }
+#gate.leaving #slab { transform: translateX(100%); transition: transform .32s cubic-bezier(.7, 0, .9, .4); animation: none; }
+
+.screen { width: 100%; max-width: 440px; margin: auto; }
+.screen h1 { font-size: 28px; font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
+.screen p { margin: 10px 0; }
+/* Labels are tabs sitting on their field. */
+.screen label:not(#accounts label), .page label:not(.check) { display: table; margin-top: 16px; padding: 3px 12px; background: #000; color: var(--bone); font-size: 13px; }
+.screen input:not([type=radio]), .screen select, .screen textarea { display: block; width: 100%; padding: 11px 12px; background: var(--ember); color: #000; }
+.screen select { color-scheme: light; }
+.screen textarea { resize: none; }
+.screen :focus-visible { outline-color: #000; }
+.screen button { display: block; width: 100%; margin-top: 18px; padding: 13px; background: #000; color: var(--bone); }
+.screen button:hover { background: #2a1200; }
+.screen button + button { margin-top: 8px; }
+.screen button.quiet { background: none; color: #000; text-decoration: underline; text-underline-offset: 4px; padding: 8px; }
+.screen button.quiet:hover { background: var(--ember); }
+#words { display: grid; grid: repeat(6, auto) / auto-flow 1fr 1fr; gap: 3px; margin: 14px 0; list-style-position: inside; font-weight: 700; }
+#words li { background: var(--ember); padding: 6px 12px; }
+#quiz label { width: 100%; display: block; padding: 0; background: none; color: #000; }
+#quiz span { display: table; padding: 3px 12px; background: #000; color: var(--bone); }
+#quiz input { font-size: 15px; }
+#accounts { font-size: 13px; }
+#accounts label { display: flex; gap: 8px; align-items: center; padding: 5px 8px; margin-bottom: 3px; background: var(--ember); overflow-wrap: anywhere; text-transform: none; }
+#accounts input { accent-color: #000; margin: 0; }
+
+/* ---- between the two: the name fills in, shrinks to the top, then slides left into the header ---- */
+#namecard { position: fixed; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; font-size: min(13vw, 150px); line-height: 1; white-space: nowrap; pointer-events: none; }
+#namecard, header .name { font-weight: 800; font-kerning: none; text-transform: uppercase; }
+#namecard span { visibility: hidden; }
+#namecard span.on { visibility: visible; }
+#namecard.docking { transform-origin: 0 0; transition: transform .36s cubic-bezier(.7, 0, .15, 1); }
+#home.arriving header { visibility: hidden; }
+
+/* ---- unlocked: a full-screen menu, and each choice opens its own page ---- */
+#home { position: fixed; inset: 0; overflow: hidden; }
+header { position: absolute; z-index: 1; left: 56px; right: 56px; top: 40px; display: flex; align-items: center; gap: 20px; }
+header .name { font-size: 30px; font-weight: 800; line-height: 1; }
+#netlabel { padding: 2px 8px; font-size: 13px; color: var(--ash); }
+#netlabel.test { background: var(--bone); color: #000; }
+#menuback { display: flex; align-items: center; gap: 14px; margin-left: auto; padding: 10px 18px; background: var(--steel); text-transform: uppercase; }
+#menuback::before { content: ""; border: 6px solid #0000; border-right: 9px solid; border-left: 0; }
+#menuback:hover { background: var(--signal); color: #000; }
+
+#menu { position: absolute; inset: 0; }
+nav { position: absolute; left: 56px; top: 116px; width: 400px; display: flex; flex-direction: column; gap: 5px; }
+nav button { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--steel); text-align: left; font-size: 17px; }
+nav button::after { content: ""; border: 6px solid #0000; border-left: 10px solid; border-right: 0; }
+nav button:hover, nav button:focus-visible, nav button.chosen { background: var(--signal); color: #000; outline: 0; }
+nav:hover button:focus-visible:not(:hover, .chosen) { background: var(--steel); color: inherit; }
+#lock::after { border: 0; width: 10px; height: 10px; background: currentColor; }
+#pulse { position: absolute; left: 512px; top: 116px; width: calc(100% - 568px); height: calc(100% - 232px); }
+#pulsetext { position: absolute; left: 512px; right: 140px; bottom: 32px; min-height: 3em; display: flex; align-items: end; font-size: 14px; color: var(--ash); font-variant-numeric: tabular-nums; }
+/* Turns from + to x and on to + again, resting at each. */
+#menu .plus { right: 62px; bottom: 34px; width: 48px; height: 48px; }
+.plus { position: absolute; animation: turn 5s cubic-bezier(.7, 0, .2, 1) infinite;
+  background: linear-gradient(var(--bone) 0 0) center / 100% 1.5px no-repeat, linear-gradient(var(--bone) 0 0) center / 1.5px 100% no-repeat; }
+@keyframes turn { 0%, 30% { rotate: 0deg; } 45%, 55% { rotate: 45deg; } 70%, 100% { rotate: 90deg; } }
+.motto { position: absolute; left: 56px; bottom: 32px; font-size: 14px; }
+/* --d is how many bars away from the chosen one, set in app.js */
+#menu.enter nav button { animation: dock .36s var(--snap) calc(var(--d) * 45ms) both; }
+#menu.leave nav button { animation: fly .34s cubic-bezier(.6, 0, .9, .5) calc(var(--d) * 40ms) both; }
+#menu.leave > :not(nav) { opacity: 0; transition: opacity .15s; }
+@keyframes dock { from { transform: translateX(-480px); } }
+@keyframes fly { to { transform: translateX(110vw); } }
+
+#loader { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; background: var(--void); z-index: 2; }
+#loader p { text-transform: uppercase; }
+#loader div { display: grid; grid: 40px / repeat(28, 11px); gap: 5px; }
+#loader i { background: var(--steel-up); }
+#loader i.on { background: var(--bone); }
+
+.page { position: absolute; inset: 108px 0 0; padding: 20px 56px 64px; overflow-y: auto; animation: open .28s steps(7) both; }
+@keyframes open { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.page.split { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 56px; align-content: start; }
+.page h1 { font-size: 56px; font-weight: 800; line-height: 1; margin-bottom: 28px; }
+.page h2 { font-size: 22px; font-weight: 700; line-height: 1.2; margin: 24px 0 10px; }
+.page input:not([type=checkbox]), .page select { display: block; width: 100%; padding: 13px 12px; background: var(--steel); }
+#to { font-size: 14px; }
+.page button { margin-top: 22px; padding: 13px 26px; background: var(--bone); color: #000; }
+.page button:hover { background: #fff; }
+#sendform button { background: var(--signal); }
+#sendform button:hover { background: #ff8126; }
+.check { display: flex; gap: 10px; align-items: center; margin-top: 16px; text-transform: none; }
+.check input { width: 17px; height: 17px; accent-color: var(--signal); }
+.hint { color: var(--ash); font-size: 14px; margin-top: 14px; }
+.blocks { display: block; width: 100%; height: 270px; }
+#balance { font-size: clamp(72px, 15vw, 190px); font-weight: 900; line-height: .95; letter-spacing: -.02em; white-space: nowrap; color: var(--signal); }
+#balance.long { font-size: clamp(48px, 9.5vw, 120px); }
+#balance.error { font-size: 40px; color: var(--bone); }
+#unit { font-size: 28px; font-weight: 700; margin-top: 12px; }
+#usd { min-height: 1.2em; margin-top: 28px; font-size: 44px; font-weight: 700; line-height: 1.2; }
+#rate { min-height: 1.5em; margin-top: 4px; }
+/* The address in groups of four, so it can be checked by eye. Copying goes through the button. */
+#address { user-select: none; display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 4px; font-size: 21px; font-weight: 600; }
+#address span { background: var(--steel); padding: 8px 12px; }
+#address span:first-child { grid-column: 1 / -1; justify-self: start; color: var(--ash); }
+#txs { list-style: none; }
+#txs li { background: var(--steel); padding: 12px 14px; margin-bottom: 4px; overflow-wrap: anywhere; }
+#txs .mono { font-size: 12px; color: var(--ash); }
+#txs { max-width: 760px; }
+#txs button { margin-top: 8px; padding: 5px 12px; font-size: 13px; }
+
+#message { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; padding: 12px 24px; background: var(--bone); color: #000; border-left: 14px solid #c4001a; }
+#message.ok { border-left-color: #007a4d; }
+#message:empty { display: none; }
+
+/* ---- phones ---- */
+@media (max-width: 700px) {
+  #gate { display: flex; flex-direction: column; }
+  #void { flex: 0 0 32%; min-height: 170px; }
+  #void .plus { width: 40px; height: 40px; left: calc(50% - 20px); top: calc(42% - 20px); }
+  #ticker { font-size: 13px; left: 14px; }
+  #wordmark { left: 48px; bottom: 14px; font-size: calc((100cqw - 68px) / 4.6); }
+  #slab { flex: 1; padding: 24px 20px 40px; animation-name: rise; }
+  #gate.leaving #slab { transform: translateY(100%); }
+  .screen h1 { font-size: 24px; }
+
+  header { left: 20px; right: 20px; top: 18px; gap: 12px; }
+  header .name { font-size: 22px; }
+  #netlabel { font-size: 11px; }
+  #menuback { padding: 8px 12px; gap: 10px; }
+  #menu { display: grid; grid-template-columns: 1fr auto; align-content: start; overflow-y: auto; padding: 72px 20px 24px; }
+  #menu > nav, #pulse, #pulsetext { grid-column: 1 / -1; }
+  nav { position: static; width: auto; }
+  nav button { padding: 13px 16px; font-size: 16px; }
+  #pulse { position: static; width: 100%; height: 160px; margin-top: 22px; }
+  #pulsetext { position: static; min-height: 0; display: block; margin-top: 10px; font-size: 13px; }
+  .motto { position: static; align-self: center; margin-top: 18px; }
+  #menu .plus { position: relative; right: auto; bottom: auto; width: 32px; height: 32px; margin-top: 14px; }
+  @keyframes dock { from { transform: translateX(-110vw); } }
+
+  .page { inset: 62px 0 0; padding: 12px 20px 48px; }
+  .page.split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .page h1 { font-size: 36px; margin-bottom: 18px; }
+  #balance { font-size: clamp(48px, 17vw, 96px); }
+  #balance.long { font-size: clamp(32px, 10vw, 64px); }
+  #unit { font-size: 22px; }
+  #usd { font-size: 28px; margin-top: 20px; }
+  #address { font-size: 15px; gap: 3px; }
+  #address span { padding: 6px 8px; }
+  #to { font-size: 12px; }
+  .blocks { height: 200px; }
+  #message { padding: 12px 16px; border-left-width: 10px; }
+}
+@keyframes rise { from { transform: translateY(100%); } }
+
+@media (max-width: 960px) { .page.split { gap: 36px; } }
+/* Set by app.js when animations are off in brand.js. */
+.calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }

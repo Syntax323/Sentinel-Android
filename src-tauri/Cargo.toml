@@ -1,0 +1,36 @@
+[package]
+name = "sentinel"
+version = "0.6.1"
+edition = "2021"
+publish = false
+description = "Sentinel"
+
+[lib]
+# Android loads the app as a library; Windows wraps the same library in sentinel.exe.
+name = "sentinel_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[lints.rust]
+# One function (system_idle in lib.rs) is allowed to call Windows directly.
+unsafe_code = "deny"
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+serde = "1.0.230"
+tauri-plugin-clipboard-manager = "2.5.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-opener = "2.7.3"
+wallet-core = { path = "../core" }
+zeroize = "1.9.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_System_SystemInformation", "Win32_UI_Input_KeyboardAndMouse"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2.5.5"
+
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-biometric = "2.5.0"
