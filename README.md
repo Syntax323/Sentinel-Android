@@ -1,26 +1,10 @@
 # Sentinel
 
-> **This folder is the Windows + Android version.** Move it out to its own place (or over the old project),
-> then rename `github` to `.github` so GitHub runs the build. It still builds the same Windows app.
+Sentinel for Android, plus the shared Windows code. A basic personal Ethereum wallet: create a new wallet or
+import a recovery phrase, see your ETH balance, send and receive. Rust handles the keys; Tauri shows the interface.
 
-A basic personal Ethereum wallet for Windows. Creates a new wallet or imports a recovery phrase,
-shows your ETH balance, sends and receives. Rust handles the keys; Tauri shows the interface.
-
-## Get the Windows app
-
-**With GitHub (nothing to install).** Push this folder to a repository. The included workflow builds it:
-Actions tab > latest run > Artifacts > `Sentinel-windows`. Inside is `sentinel.exe`. No installer needed.
-
-**On your PC.** Install Node.js, [Rust](https://rustup.rs) 1.95 or newer, and the Visual Studio Build Tools
-with "Desktop development with C++". Then, in this folder:
-
-    npm ci
-    npm start        run the app while developing
-    npm test         run the wallet tests
-    npm run build    make target\release\sentinel.exe
-
-If the build asks for CMake or NASM, install those too. Windows SmartScreen may warn about the app because it
-is not code-signed. It uses the WebView2 runtime, which Windows 11 includes.
+The Windows app is built from the main Sentinel project. This project can still build it locally
+(`npm ci`, then `npm run build`), but its GitHub workflow only builds Android.
 
 ## Get the Android app
 
@@ -37,7 +21,8 @@ Phones with Android 9 or newer, 64-bit (almost every phone from the last several
    - `SENTINEL_KEYSTORE`: the file as Base64. In PowerShell:
      `[Convert]::ToBase64String([IO.File]::ReadAllBytes("sentinel.jks")) | Set-Clipboard`, then paste.
    - `SENTINEL_KEYSTORE_PASSWORD`: its password.
-3. **Build.** Push, then Actions > latest run > Artifacts > `Sentinel-android`. Inside is the `.apk`.
+3. **Build.** Push, then Actions > latest run > Artifacts > `Sentinel-android`. To build on your own PC instead,
+   install Android Studio with the NDK, then run `npm ci` and `npm run android`. Inside is the `.apk`.
 4. **Install.** Copy the `.apk` to the phone and open it. Android asks you to allow installing from that app once.
 
 Without step 2 the build still works, using a throwaway key: fine for trying the app, but each new build must be

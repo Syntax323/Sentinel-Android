@@ -1,6 +1,6 @@
 [package]
 name = "wallet-core"
-version = "0.6.1"
+version = "0.6.2"
 edition = "2021"
 publish = false
 description = "Keys, encrypted storage, signing and Ethereum node access. No user interface."

@@ -5269,7 +5269,7 @@ dependencies = [
 
 [[package]]
 name = "sentinel"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "serde",
  "tauri",
@@ -6745,7 +6745,7 @@ dependencies = [
 
 [[package]]
 name = "wallet-core"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "aes-gcm",
  "alloy-consensus",

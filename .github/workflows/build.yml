@@ -1,5 +1,5 @@
-# Builds Sentinel for Windows and Android on GitHub's machines.
-# Results: Actions tab > latest run > Artifacts > Sentinel-windows and Sentinel-android.
+# Builds the Sentinel Android app on GitHub's machines. (The Windows app is built by the main Sentinel project.)
+# Result: Actions tab > latest run > Artifacts > Sentinel-android.
 # Actions are pinned to exact commits so a hijacked tag cannot change what builds your wallet.
 name: Build
 on:
@@ -8,27 +8,6 @@ on:
 permissions:
   contents: read
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - run: rustup update stable && rustup default stable
-      - run: npm ci
-      - run: cargo test --locked -p wallet-core
-      - run: npm run build
-      - run: Get-FileHash target/release/sentinel.exe
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: Sentinel-windows
-          path: target/release/sentinel.exe
-          if-no-files-found: error
-
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -68,7 +47,7 @@ jobs:
           echo "::add-mask::$PASS"
           { echo "SENTINEL_KEYSTORE=$KS"; echo "SENTINEL_KEYSTORE_PASSWORD=$PASS"
             echo "SENTINEL_KEY_ALIAS=sentinel"; echo "SENTINEL_KEY_PASSWORD=$PASS"; } >> "$GITHUB_ENV"
-      - run: npx tauri android build --apk --target aarch64
+      - run: npm run android
       - run: find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec sha256sum {} +
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

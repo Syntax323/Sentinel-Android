@@ -1,11 +1,13 @@
 {
   "name": "sentinel",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "scripts": {
+    "tauri": "tauri",
     "start": "tauri dev",
     "test": "cargo test -p wallet-core",
-    "build": "tauri build --no-bundle -- --locked"
+    "build": "tauri build --no-bundle -- --locked",
+    "android": "tauri android build --apk --target aarch64"
   },
   "devDependencies": { "@tauri-apps/cli": "2.13.0" }
 }
